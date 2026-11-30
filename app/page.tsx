@@ -104,7 +104,9 @@ export default function Home() {
         otherUserId: other?.user_id ?? null,
         displayName: conversation.kind === "group" ? (conversation.title || "Group chat") : (profile?.display_name || "CHATTORA member"),
         lastMessage: latest?.body || (latest?.message_type === "voice" ? "🎙 Voice message" : "Start a conversation"),
-        updatedAt: latest?.created_at || conversation.updated_at,\n        isOnline: !!profile?.is_online,\n        lastSeenAt: profile?.last_seen_at ?? null,
+        updatedAt: latest?.created_at || conversation.updated_at,
+        isOnline: !!profile?.is_online,
+        lastSeenAt: profile?.last_seen_at ?? null,
       });
     }
     list.sort((a,b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
