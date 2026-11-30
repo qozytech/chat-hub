@@ -23,3 +23,31 @@
 .assistant-compose input{flex:1;min-width:0;border:1px solid #e8efea;border-radius:10px;padding:10px;font-size:11px;outline:none}
 .assistant-compose button{border:0;border-radius:10px;background:var(--green);color:white;padding:0 13px;font-size:10px;font-weight:700}
 .assistant-compose button:disabled{opacity:.45}
+
+/* Private conversation inbox and controls */
+.conversation-list{display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0}
+.conversation-item{flex-shrink:0}
+.conversation-item.active-item{background:#eef6f0}
+.empty-inbox{margin:25px auto;max-width:210px}
+.message-actions{display:flex;gap:10px;opacity:0;transition:opacity .15s;padding:4px 5px}
+.message-row:hover .message-actions,.message-row:focus-within .message-actions{opacity:1}
+.message-actions button{border:0;background:none;padding:2px 0;color:#87958d;font-size:8px}
+.message-actions button:hover{color:#b34c42}
+.ticks{font-size:12px;letter-spacing:-3px;color:#91a097}
+.ticks.read{color:#238bd4}
+.audio-loading{font-size:10px;color:#8b9990}
+.modal-backdrop{position:absolute;z-index:8;inset:0;background:#102b1f66;display:grid;place-items:center;padding:18px}
+.new-chat-modal{width:min(100%,390px);background:white;border:1px solid #e7eee9;border-radius:20px;padding:22px;box-shadow:0 20px 70px #102b1f35;display:grid;gap:11px}
+.modal-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}
+.modal-title b{font:800 15px Manrope}
+.modal-title p{font-size:10px;color:#8b9990;line-height:1.5;margin:5px 0 0}
+.modal-title button{border:0;background:#f2f7f3;color:#65796d;border-radius:8px;width:28px;height:28px;font-size:19px}
+.new-chat-modal label{font-size:9px;letter-spacing:1.4px;font-weight:700;color:#7e8d84}
+.new-chat-modal input{width:100%;border:1px solid #e5ece7;background:#fbfdfb;border-radius:11px;padding:13px;font-size:12px;outline:none}
+.new-chat-modal input:focus{border-color:#80b69a}
+.new-chat-modal .button-primary{width:100%}
+@media(max-width:650px){
+  .message-actions{opacity:1}
+  .message-actions button{font-size:9px}
+  .assistant-panel{top:73px;height:min(470px,calc(100dvh - 150px))}
+}
