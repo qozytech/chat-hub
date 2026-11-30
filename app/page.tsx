@@ -117,11 +117,11 @@ export default function Home() {
     <main className="login-screen">
       <div className="login-decoration decoration-one" /><div className="login-decoration decoration-two" />
       <section className="login-card">
-        <div className="brand-lockup"><div className="brand-symbol">q</div><span>QOZY<span className="brand-light">CHAT</span></span></div>
-        <div className="login-art"><div className="art-bubble bubble-a">Hey there! <span>✦</span></div><div className="art-bubble bubble-b">Good to see you 👋</div><div className="art-orbit">Q</div></div>
+        <div className="brand-lockup"><div className="brand-symbol">c</div><span>CHATTORA<span className="brand-light">CHAT</span></span></div>
+        <div className="login-art"><div className="art-bubble bubble-a">Hey there! <span>✦</span></div><div className="art-bubble bubble-b">Good to see you 👋</div><div className="art-orbit">C</div></div>
         <p className="overline">YOUR PEOPLE. YOUR CONVERSATIONS.</p>
         <h1>Make every<br /><em>hello</em> count.</h1>
-        <p className="login-copy">A little closer, wherever life takes you. Sign in to continue to QOZY CHAT.</p>
+        <p className="login-copy">A little closer, wherever life takes you. Sign in to continue to CHATTORA.</p>
         <div className="login-form">
           <label htmlFor="phone">PHONE NUMBER</label>
           <input id="phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+234 800 000 0000" autoComplete="tel" />
@@ -131,7 +131,7 @@ export default function Home() {
           <div className="login-footnote"><span className="lock-icon">♧</span>{configured ? "Your sign-in code will arrive by SMS." : "Preview setup · connect Supabase to activate sign-in."}</div>
           {status && <p className="login-status">{status}</p>}
         </div>
-        <p className="legal-note">By continuing, you agree to use QOZY CHAT respectfully.</p>
+        <p className="legal-note">By continuing, you agree to use CHATTORA respectfully.</p>
       </section>
       <div className="login-side-note">GOOD CONVERSATIONS<br /><b>START HERE.</b></div>
     </main>
@@ -140,12 +140,12 @@ export default function Home() {
   return (
     <main className="app-frame">
       <aside className="left-rail">
-        <div className="rail-logo">q</div>
+        <div className="rail-logo">c</div>
         <button className="rail-button selected" title="Chats">▤</button>
         <button className="rail-button" title="Status" onClick={() => setStatus("Status updates are coming in a future upgrade.")}>◉</button>
         <button className="rail-button" title="Calls" onClick={() => setStatus("Voice and video calls are on the roadmap.")}>⌕</button>
         <div className="rail-spacer" />
-        <button className="rail-button" title="Help" onClick={() => setStatus("QOZY CHAT help: messaging and voice notes are available in this preview.")}>?</button>
+        <button className="rail-button" title="Help" onClick={() => setStatus("CHATTORA help: messaging and voice notes are available in this preview.")}>?</button>
         <button className="rail-user" title="Sign out" onClick={signOut}>{initials(user.phone ?? "")}</button>
       </aside>
 
@@ -156,27 +156,27 @@ export default function Home() {
         <div className="inbox-section-label">YOUR CONVERSATION</div>
         <button className="conversation-item active-item">
           <div className="conversation-avatar">Q<span className="avatar-presence" /></div>
-          <div className="conversation-details"><div className="conversation-title"><b>QOZY Community</b><time>Live room</time></div><p>{messages.length ? (messages[messages.length - 1].body || "🎙 Voice message") : "Start the conversation…"}</p></div>
+          <div className="conversation-details"><div className="conversation-title"><b>CHATTORA Community</b><time>Live room</time></div><p>{messages.length ? (messages[messages.length - 1].body || "🎙 Voice message") : "Start the conversation…"}</p></div>
           <span className="active-indicator" />
         </button>
         <div className="empty-inbox"><div className="empty-icon">✳</div><b>Your chats, all in one place.</b><p>Private conversations and group chats are next on the roadmap.</p></div>
-        <div className="inbox-bottom"><div className="mini-user">{initials(user.phone ?? "")}</div><div><b>{user.phone ?? "My account"}</b><small>Signed in to QOZY</small></div><button onClick={signOut} title="Sign out">↗</button></div>
+        <div className="inbox-bottom"><div className="mini-user">{initials(user.phone ?? "")}</div><div><b>{user.phone ?? "My account"}</b><small>Signed in to CHATTORA</small></div><button onClick={signOut} title="Sign out">↗</button></div>
       </aside>
 
       <section className="chat-panel">
         <header className="chat-topbar">
-          <div className="chat-person"><div className="conversation-avatar top-avatar">Q<span className="avatar-presence" /></div><div><b>QOZY Community</b><p><span className="live-dot" /> {configured ? "Live room · Real-time sync" : "Preview mode"}</p></div></div>
+          <div className="chat-person"><div className="conversation-avatar top-avatar">Q<span className="avatar-presence" /></div><div><b>CHATTORA Community</b><p><span className="live-dot" /> {configured ? "Live room · Real-time sync" : "Preview mode"}</p></div></div>
           <div className="topbar-actions"><button title="Search in conversation" onClick={() => document.querySelector<HTMLInputElement>(".inbox-search input")?.focus()}>⌕</button><button title="Conversation details" onClick={() => setMobileInfo(v => !v)}>ⓘ</button></div>
         </header>
         {mobileInfo && <div className="info-strip">This is the current shared community room. Private one-to-one conversations are not enabled yet.</div>}
         <div className="chat-canvas">
-          <div className="date-divider"><span>WELCOME TO QOZY</span></div>
+          <div className="date-divider"><span>WELCOME TO CHATTORA</span></div>
           <div className="intro-card"><div className="intro-spark">✳</div><p className="overline">A FRESH WAY TO CONNECT</p><h3>Good to have<br />you <em>here.</em></h3><p>Say hello, share a thought, or send a voice note. This is your community room.</p><div className="intro-tags"><span>✦ Be kind</span><span>◉ Stay safe</span><span>♡ Keep in touch</span></div></div>
           {visibleMessages.map(message => {
             const mine = message.user_id === user.id;
             return <div className={mine ? "message-row mine-row" : "message-row"} key={message.id}>
               {!mine && <div className="sender-avatar">{initials(message.phone)}</div>}
-              <div className="message-content">{!mine && <span className="sender-name">{message.phone || "QOZY member"}</span>}<div className="message-bubble">{message.body && <p>{message.body}</p>}{message.audio_url && <audio controls src={message.audio_url} />}<div className="message-meta"><time>{new Date(message.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>{mine && <span>✓</span>}</div></div></div>
+              <div className="message-content">{!mine && <span className="sender-name">{message.phone || "CHATTORA member"}</span>}<div className="message-bubble">{message.body && <p>{message.body}</p>}{message.audio_url && <audio controls src={message.audio_url} />}<div className="message-meta"><time>{new Date(message.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>{mine && <span>✓</span>}</div></div></div>
               {mine && <div className="sender-avatar own-avatar">{initials(user.phone ?? "")}</div>}
             </div>;
           })}
