@@ -161,7 +161,7 @@ create policy "Admins update conversations" on public.conversations for update t
 drop policy if exists "Members read memberships" on public.conversation_members;
 create policy "Members read memberships" on public.conversation_members for select to authenticated using (public.is_conversation_member(conversation_id));
 drop policy if exists "Members add themselves or admins add members" on public.conversation_members;
-create policy "Members add themselves or admins add members" on public.conversation_members for insert to authenticated with check (user_id = auth.uid() or public.is_conversation_admin(conversation_id));
+create policy "Creators add themselves and admins add members" on public.conversation_members for insert to authenticated with check (public.is_conversation_admin(conversation_id) or (user_id = auth.uid() and exists (select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid())));
 drop policy if exists "Admins update memberships" on public.conversation_members;
 create policy "Admins update memberships" on public.conversation_members for update to authenticated using (public.is_conversation_admin(conversation_id)) with check (public.is_conversation_admin(conversation_id));
 drop policy if exists "Users leave or admins remove members" on public.conversation_members;
