@@ -58,7 +58,8 @@ create table if not exists public.chat_messages (
   deleted_for_everyone_at timestamptz,
   created_at timestamptz not null default now(),
   check (
-    (message_type = 'text' and body is not null and length(body) <= 10000)
+    deleted_for_everyone_at is not null
+    or (message_type = 'text' and body is not null and length(body) <= 10000)
     or (message_type = 'system' and body is not null)
     or (message_type in ('voice','image','video','file') and media_path is not null)
   )
@@ -212,7 +213,7 @@ create policy "Members read conversation messages" on public.chat_messages for s
 drop policy if exists "Members send as themselves" on public.chat_messages;
 create policy "Members send as themselves" on public.chat_messages for insert to authenticated with check (sender_id = auth.uid() and public.is_conversation_member(conversation_id));
 drop policy if exists "Senders edit own messages" on public.chat_messages;
-create policy "Senders edit own messages" on public.chat_messages for update to authenticated using (sender_id = auth.uid() and deleted_for_everyone_at is null) with check (sender_id = auth.uid());
+create policy "Senders edit own messages" on public.chat_messages for update to authenticated using (sender_id = auth.uid() and deleted_for_everyone_at is null) with check (sender_id = auth.uid() and (deleted_for_everyone_at is null or created_at >= now() - interval '15 minutes'));
 
 -- Receipt visibility is limited to participants in the associated conversation.
 drop policy if exists "Conversation members read receipts" on public.message_receipts;
