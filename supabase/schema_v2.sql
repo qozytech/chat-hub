@@ -190,6 +190,56 @@ create policy "Users update own profile" on public.profiles for update to authen
 drop policy if exists "Users insert own profile" on public.profiles;
 create policy "Users insert own profile" on public.profiles for insert to authenticated with check (id = auth.uid());
 
+-- Create a direct conversation by exact phone number without exposing the phone directory.
+create or replace function public.create_direct_conversation_by_phone(p_phone text)
+returns uuid language plpgsql security definer set search_path = public, auth
+as $
+declare
+  v_other_user uuid;
+  v_conversation_id uuid;
+  v_direct_key text;
+begin
+  if auth.uid() is null then raise exception 'Sign in required'; end if;
+  if p_phone is null or length(trim(p_phone)) < 7 or length(trim(p_phone)) > 20 then
+    raise exception 'Enter a valid phone number including country code';
+  end if;
+
+  select id into v_other_user
+  from auth.users
+  where phone = trim(p_phone)
+  limit 1;
+
+  if v_other_user is null then raise exception 'No CHATTORA account was found for that phone number'; end if;
+  if v_other_user = auth.uid() then raise exception 'You cannot start a chat with your own number'; end if;
+
+  if exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = auth.uid() and b.blocked_id = v_other_user)
+       or (b.blocker_id = v_other_user and b.blocked_id = auth.uid())
+  ) then raise exception 'This conversation is unavailable'; end if;
+
+  v_direct_key := least(auth.uid()::text, v_other_user::text) || ':' || greatest(auth.uid()::text, v_other_user::text);
+
+  insert into public.conversations(kind, created_by, direct_key)
+  values ('direct', auth.uid(), v_direct_key)
+  on conflict (direct_key) do update set direct_key = excluded.direct_key
+  returning id into v_conversation_id;
+
+  insert into public.conversation_members(conversation_id, user_id, role)
+  values (v_conversation_id, auth.uid(), 'owner'), (v_conversation_id, v_other_user, 'member')
+  on conflict (conversation_id, user_id) do nothing;
+
+  return v_conversation_id;
+end;
+$;
+revoke all on function public.create_direct_conversation_by_phone(text) from public;
+grant execute on function public.create_direct_conversation_by_phone(text) to authenticated;
+
+-- Ensure profiles exist for users who signed up before this schema was installed.
+insert into public.profiles(id)
+select id from auth.users
+on conflict (id) do nothing;
+
 -- Conversations and memberships are visible only to members.
 drop policy if exists "Members read their conversations" on public.conversations;
 create policy "Members read their conversations" on public.conversations for select to authenticated using (public.is_conversation_member(id));
