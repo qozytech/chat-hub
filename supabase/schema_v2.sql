@@ -84,7 +84,7 @@ create table if not exists public.message_hidden_for (
 -- Secure message deletion helpers. "For me" hides only the caller's copy.
 create or replace function public.delete_message_for_me(p_message_id uuid)
 returns void language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   if not exists (
     select 1 from public.chat_messages m
@@ -95,12 +95,12 @@ begin
   insert into public.message_hidden_for(message_id, user_id)
   values (p_message_id, auth.uid())
   on conflict (message_id, user_id) do nothing;
-end; $;
+end; $$;
 
 -- "For everyone" is limited to the sender and a 15-minute window.
 create or replace function public.delete_message_for_everyone(p_message_id uuid)
 returns void language plpgsql security definer set search_path = public
-as $
+as $$
 begin
   update public.chat_messages
   set body = null,
@@ -114,7 +114,7 @@ begin
   if not found then
     raise exception 'Message cannot be deleted for everyone';
   end if;
-end; $;
+end; $$;
 
 revoke all on function public.delete_message_for_me(uuid) from public;
 revoke all on function public.delete_message_for_everyone(uuid) from public;
@@ -193,7 +193,7 @@ create policy "Users insert own profile" on public.profiles for insert to authen
 -- Create a direct conversation by exact phone number without exposing the phone directory.
 create or replace function public.create_direct_conversation_by_phone(p_phone text)
 returns uuid language plpgsql security definer set search_path = public, auth
-as $
+as $$
 declare
   v_other_user uuid;
   v_conversation_id uuid;
@@ -251,6 +251,7 @@ create policy "Admins update conversations" on public.conversations for update t
 drop policy if exists "Members read memberships" on public.conversation_members;
 create policy "Members read memberships" on public.conversation_members for select to authenticated using (public.is_conversation_member(conversation_id));
 drop policy if exists "Members add themselves or admins add members" on public.conversation_members;
+drop policy if exists "Creators add themselves and admins add members" on public.conversation_members;
 create policy "Creators add themselves and admins add members" on public.conversation_members for insert to authenticated with check (public.is_conversation_admin(conversation_id) or (user_id = auth.uid() and exists (select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid())));
 drop policy if exists "Admins update memberships" on public.conversation_members;
 create policy "Admins update memberships" on public.conversation_members for update to authenticated using (public.is_conversation_admin(conversation_id)) with check (public.is_conversation_admin(conversation_id));
