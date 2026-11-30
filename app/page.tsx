@@ -91,7 +91,7 @@ export default function Home() {
       supabase.from("profiles").select("id,display_name,about,is_online,last_seen_at").limit(500),
     ]);
     if (error) { setStatus(error.message); return; }
-    const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile]));
+    const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile] as const));
     const list: ChatItem[] = [];
     for (const conversation of conversations ?? []) {
       const other = (members ?? []).find(member => member.conversation_id === conversation.id && member.user_id !== user.id);
