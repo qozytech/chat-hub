@@ -23,6 +23,10 @@ export default function Home() {
   const [recording, setRecording] = useState(false);
   const [search, setSearch] = useState("");
   const [mobileInfo, setMobileInfo] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantDraft, setAssistantDraft] = useState("");
+  const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -103,6 +107,31 @@ export default function Home() {
     }
   }
 
+  async function askAssistant() {
+    const question = assistantDraft.trim();
+    if (!question || !supabase || assistantBusy) return;
+    const nextMessages = [...assistantMessages, { role: "user" as const, content: question }];
+    setAssistantMessages(nextMessages);
+    setAssistantDraft("");
+    setAssistantBusy(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Please sign in again to use the assistant.");
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ messages: nextMessages }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The assistant is unavailable.");
+      setAssistantMessages(old => [...old, { role: "assistant", content: result.reply }]);
+    } catch (error) {
+      setAssistantMessages(old => [...old, { role: "assistant", content: error instanceof Error ? error.message : "Something went wrong." }]);
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
+
   async function signOut() {
     await supabase?.auth.signOut();
     setUser(null);
@@ -166,7 +195,7 @@ export default function Home() {
       <section className="chat-panel">
         <header className="chat-topbar">
           <div className="chat-person"><div className="conversation-avatar top-avatar">Q<span className="avatar-presence" /></div><div><b>CHATTORA Community</b><p><span className="live-dot" /> {configured ? "Live room · Real-time sync" : "Preview mode"}</p></div></div>
-          <div className="topbar-actions"><button title="Search in conversation" onClick={() => document.querySelector<HTMLInputElement>(".inbox-search input")?.focus()}>⌕</button><button title="Conversation details" onClick={() => setMobileInfo(v => !v)}>ⓘ</button></div>
+          <div className="topbar-actions"><button title="Ask CHATTORA AI" onClick={() => setAssistantOpen(v => !v)}>✦ AI</button><button title="Search in conversation" onClick={() => document.querySelector<HTMLInputElement>(".inbox-search input")?.focus()}>⌕</button><button title="Conversation details" onClick={() => setMobileInfo(v => !v)}>ⓘ</button></div>
         </header>
         {mobileInfo && <div className="info-strip">This is the current shared community room. Private one-to-one conversations are not enabled yet.</div>}
         <div className="chat-canvas">
@@ -183,6 +212,18 @@ export default function Home() {
           <div ref={endRef} />
           {!visibleMessages.length && search && <div className="no-results">No messages match “{search}”.</div>}
         </div>
+        {assistantOpen && <section className="assistant-panel">
+          <div className="assistant-heading"><div><b>✦ CHATTORA AI</b><small>Powered by Groq</small></div><button onClick={() => setAssistantOpen(false)} aria-label="Close assistant">×</button></div>
+          <div className="assistant-thread">
+            {!assistantMessages.length && <p className="assistant-welcome">Hello! I'm your CHATTORA assistant. Ask me a question, get ideas, or ask for help.</p>}
+            {assistantMessages.map((item, index) => <div className={item.role === "user" ? "assistant-user" : "assistant-reply"} key={index}>{item.content}</div>)}
+            {assistantBusy && <p className="assistant-loading">Thinking…</p>}
+          </div>
+          <form className="assistant-compose" onSubmit={event => { event.preventDefault(); void askAssistant(); }}>
+            <input value={assistantDraft} onChange={event => setAssistantDraft(event.target.value)} placeholder="Ask anything…" />
+            <button type="submit" disabled={!assistantDraft.trim() || assistantBusy}>Send</button>
+          </form>
+        </section>}
         <footer className="composer-area">
           <div className="composer-box">
             <button className={recording ? "composer-tool recording-tool" : "composer-tool"} onClick={toggleRecording} title={recording ? "Stop recording" : "Record a voice note"}>{recording ? "■" : "🎙"}</button>
