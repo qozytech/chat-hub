@@ -13,7 +13,7 @@ type ChatMessage = {
   created_at: string;
   deleted_for_everyone_at: string | null;
 };
-type ChatItem = { id: string; kind: "direct" | "group"; title: string | null; otherUserId: string | null; displayName: string; lastMessage: string; updatedAt: string };
+type ChatItem = { id: string; kind: "direct" | "group"; title: string | null; otherUserId: string | null; displayName: string; lastMessage: string; updatedAt: string; isOnline: boolean; lastSeenAt: string | null };
 type Receipt = { message_id: string; user_id: string; delivered_at: string | null; read_at: string | null };
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -88,7 +88,7 @@ export default function Home() {
     const [{ data: conversations, error }, { data: members }, { data: profiles }] = await Promise.all([
       supabase.from("conversations").select("id,kind,title,updated_at").in("id", ids).order("updated_at", { ascending: false }),
       supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id", ids),
-      supabase.from("profiles").select("id,display_name,about").limit(500),
+      supabase.from("profiles").select("id,display_name,about,is_online,last_seen_at").limit(500),
     ]);
     if (error) { setStatus(error.message); return; }
     const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile]));
@@ -104,7 +104,7 @@ export default function Home() {
         otherUserId: other?.user_id ?? null,
         displayName: conversation.kind === "group" ? (conversation.title || "Group chat") : (profile?.display_name || "CHATTORA member"),
         lastMessage: latest?.body || (latest?.message_type === "voice" ? "🎙 Voice message" : "Start a conversation"),
-        updatedAt: latest?.created_at || conversation.updated_at,
+        updatedAt: latest?.created_at || conversation.updated_at,\n        isOnline: !!profile?.is_online,\n        lastSeenAt: profile?.last_seen_at ?? null,
       });
     }
     list.sort((a,b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
@@ -311,7 +311,7 @@ export default function Home() {
         <div className="inbox-section-label">YOUR CONVERSATIONS</div>
         <div className="conversation-list">
           {visibleChats.map(chat => <button className={activeConversationId === chat.id ? "conversation-item active-item" : "conversation-item"} key={chat.id} onClick={() => setActiveConversationId(chat.id)}>
-            <div className="conversation-avatar">{initials(chat.displayName)}<span className="avatar-presence" /></div>
+            <div className="conversation-avatar">{initials(chat.displayName)}{chat.isOnline && <span className="avatar-presence" />}</div>
             <div className="conversation-details"><div className="conversation-title"><b>{chat.displayName}</b><time>{new Date(chat.updatedAt).toLocaleDateString()}</time></div><p>{chat.lastMessage}</p></div>
             {activeConversationId === chat.id && <span className="active-indicator" />}
           </button>)}
@@ -322,7 +322,7 @@ export default function Home() {
 
       <section className="chat-panel">
         <header className="chat-topbar">
-          <div className="chat-person"><div className="conversation-avatar top-avatar">{initials(activeChat?.displayName || "C")}</div><div><b>{activeChat?.displayName || "Your private chats"}</b><p><span className="live-dot" /> {activeChat ? (activeChat.kind === "group" ? "Group conversation" : "Private conversation") : "Start a conversation"}</p></div></div>
+          <div className="chat-person"><div className="conversation-avatar top-avatar">{initials(activeChat?.displayName || "C")}{activeChat?.isOnline && <span className="avatar-presence" />}</div><div><b>{activeChat?.displayName || "Your private chats"}</b><p>{activeChat ? (activeChat.isOnline ? <><span className="live-dot" /> Online</> : activeChat.lastSeenAt ? "Last seen " + new Date(activeChat.lastSeenAt).toLocaleString() : "Offline") : "Start a conversation"}</p></div></div>
           <div className="topbar-actions"><button title="Ask CHATTORA AI" onClick={() => setAssistantOpen(v => !v)}>✦ AI</button><button title="Conversation details" onClick={() => setMobileInfo(v => !v)}>ⓘ</button></div>
         </header>
         {mobileInfo && <div className="info-strip">Messages in private conversations are visible only to their members. CHATTORA is still adding more privacy and safety features.</div>}
