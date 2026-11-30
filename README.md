@@ -1,21 +1,29 @@
-# QOZY CHAT
+# CHATTORA by BIBATECH
 
-A responsive WhatsApp-inspired chat starter built with Next.js and Supabase.
+A responsive messaging website built with Next.js and Supabase.
 
-## Included
-- Phone-number OTP sign-in (requires a configured Supabase SMS provider)
-- Realtime message updates
-- Text messaging stored in Supabase Postgres
-- Voice-note recording in the browser and audio upload to Supabase Storage
-- Responsive mobile-first interface
+## Current code
+- CHATTORA branding and responsive chat interface.
+- Phone-number OTP authentication UI using Supabase Auth (requires an SMS provider).
+- Existing shared-room text and voice-note prototype (`messages` table).
+- New private-chat database design in `supabase/schema_v2.sql`.
+- Authenticated server-side Groq assistant endpoint at `POST /api/assistant`. The Groq key is read only on the server.
 
 ## Setup
-1. Create a Supabase project.
-2. In Supabase Authentication, enable Phone and configure an SMS provider.
-3. Run `supabase/schema.sql` in the Supabase SQL Editor.
-4. Copy `.env.example` to `.env.local` and set the Supabase project URL and anon key.
-5. Install dependencies with `npm install`, then run `npm run dev`.
-6. In Vercel, add the same environment variables before production use.
+1. Create a Supabase project and enable Phone authentication.
+2. Configure an SMS provider in Supabase Authentication.
+3. For the new private-chat architecture, run `supabase/schema_v2.sql` in the Supabase SQL Editor. This creates profiles, direct/group conversations, memberships, messages, read/delivery receipt records, blocks, reports, push-subscription records, and a private media bucket with row-level security.
+4. Copy `.env.example` to `.env.local` and add your Supabase URL, anon key, and Groq API key.
+5. Install packages with `npm install`; start locally with `npm run dev`.
 
-## Important production work
-This starter does not yet provide device push notifications, end-to-end encryption, contact discovery, group chats, or production moderation/abuse controls. Browser notification permission alone is not equivalent to reliable phone push notifications. Configure a push provider (for example Firebase Cloud Messaging) and a service worker before advertising push support. Review storage access and message visibility policies for your intended privacy model before public launch.
+## Environment variables
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase public anon key.
+- `GROQ_API_KEY`: Secret Groq key. Keep this server-side; never prefix it with `NEXT_PUBLIC_` or commit a real key.
+
+## Important implementation status
+The existing chat screen still uses the original shared `messages` prototype. The new `chat_messages` schema and AI route are backend foundations and are not yet wired into the chat UI.
+
+Not yet implemented end-to-end: private/group chat screens and workflows, actual delivery/read receipt updates, message deletion UI and server enforcement, online presence, browser/mobile push delivery, media upload UI using private signed URLs, voice/video calls, end-to-end encryption, contact discovery, and production moderation/rate limiting. A database table for push subscriptions is not a push notification service. Calls require WebRTC signaling plus TURN or a managed calling provider. End-to-end encryption requires a vetted protocol and key management; it must not be improvised.
+
+Do not describe this starter as a complete or production-ready WhatsApp replacement until these features are implemented and tested. Before launch, test Supabase RLS with separate user accounts and review SMS, storage, abuse prevention, backups, and privacy settings.
