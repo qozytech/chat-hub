@@ -117,7 +117,7 @@ export default function Home() {
     <main className="login-screen">
       <div className="login-decoration decoration-one" /><div className="login-decoration decoration-two" />
       <section className="login-card">
-        <div className="brand-lockup"><div className="brand-symbol">c</div><span>CHATTORA<span className="brand-light">CHAT</span></span></div>
+        <div className="brand-lockup"><div className="brand-symbol">c</div><span>CHATTO<span className="brand-light">RA</span></span></div>
         <div className="login-art"><div className="art-bubble bubble-a">Hey there! <span>✦</span></div><div className="art-bubble bubble-b">Good to see you 👋</div><div className="art-orbit">C</div></div>
         <p className="overline">YOUR PEOPLE. YOUR CONVERSATIONS.</p>
         <h1>Make every<br /><em>hello</em> count.</h1>
@@ -131,7 +131,7 @@ export default function Home() {
           <div className="login-footnote"><span className="lock-icon">♧</span>{configured ? "Your sign-in code will arrive by SMS." : "Preview setup · connect Supabase to activate sign-in."}</div>
           {status && <p className="login-status">{status}</p>}
         </div>
-        <p className="legal-note">By continuing, you agree to use CHATTORA respectfully.</p>
+        <p className="legal-note">CHATTORA · BUILT WITH CARE BY BIBATECH</p>
       </section>
       <div className="login-side-note">GOOD CONVERSATIONS<br /><b>START HERE.</b></div>
     </main>
