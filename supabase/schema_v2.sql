@@ -4,7 +4,6 @@ create extension if not exists pgcrypto;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  phone text unique,
   display_name text not null default 'CHATTORA member',
   avatar_path text,
   about text not null default '',
@@ -81,6 +80,46 @@ create table if not exists public.message_hidden_for (
   primary key (message_id, user_id)
 );
 
+-- Secure message deletion helpers. "For me" hides only the caller's copy.
+create or replace function public.delete_message_for_me(p_message_id uuid)
+returns void language plpgsql security definer set search_path = public
+as $
+begin
+  if not exists (
+    select 1 from public.chat_messages m
+    where m.id = p_message_id and public.is_conversation_member(m.conversation_id)
+  ) then
+    raise exception 'Message not found';
+  end if;
+  insert into public.message_hidden_for(message_id, user_id)
+  values (p_message_id, auth.uid())
+  on conflict (message_id, user_id) do nothing;
+end; $;
+
+-- "For everyone" is limited to the sender and a 15-minute window.
+create or replace function public.delete_message_for_everyone(p_message_id uuid)
+returns void language plpgsql security definer set search_path = public
+as $
+begin
+  update public.chat_messages
+  set body = null,
+      media_path = null,
+      deleted_for_everyone_at = now()
+  where id = p_message_id
+    and sender_id = auth.uid()
+    and deleted_for_everyone_at is null
+    and created_at >= now() - interval '15 minutes'
+    and public.is_conversation_member(conversation_id);
+  if not found then
+    raise exception 'Message cannot be deleted for everyone';
+  end if;
+end; $;
+
+revoke all on function public.delete_message_for_me(uuid) from public;
+revoke all on function public.delete_message_for_everyone(uuid) from public;
+grant execute on function public.delete_message_for_me(uuid) to authenticated;
+grant execute on function public.delete_message_for_everyone(uuid) to authenticated;
+
 create table if not exists public.user_blocks (
   blocker_id uuid not null references auth.users(id) on delete cascade,
   blocked_id uuid not null references auth.users(id) on delete cascade,
@@ -124,8 +163,8 @@ create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, phone) values (new.id, new.phone)
-  on conflict (id) do update set phone = excluded.phone;
+  insert into public.profiles (id) values (new.id)
+  on conflict (id) do nothing;
   return new;
 end; $$;
 drop trigger if exists on_auth_user_created_profile on auth.users;
