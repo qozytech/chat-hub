@@ -304,13 +304,19 @@ create policy "Owners delete their uploaded media" on storage.objects for delete
 using (bucket_id = 'chat-media' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- Enable realtime for the tables used by live inbox/chat updates.
-do $$ begin
-  alter publication supabase_realtime add table public.chat_messages;
-exception when duplicate_object then null;
-when undefined_object then null;
+-- Use dynamic SQL because ALTER PUBLICATION is a utility command inside a DO block.
+do $$
+begin
+  execute 'alter publication supabase_realtime add table public.chat_messages';
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
 end $$;
-do $$ begin
-  alter publication supabase_realtime add table public.message_receipts;
-exception when duplicate_object then null;
-when undefined_object then null;
+
+do $$
+begin
+  execute 'alter publication supabase_realtime add table public.message_receipts';
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
 end $$;
