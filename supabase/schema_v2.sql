@@ -303,20 +303,5 @@ drop policy if exists "Owners delete their uploaded media" on storage.objects;
 create policy "Owners delete their uploaded media" on storage.objects for delete to authenticated
 using (bucket_id = 'chat-media' and (storage.foldername(name))[1] = auth.uid()::text);
 
--- Enable realtime for the tables used by live inbox/chat updates.
--- Use dynamic SQL because ALTER PUBLICATION is a utility command inside a DO block.
-do $$
-begin
-  execute 'alter publication supabase_realtime add table public.chat_messages';
-exception
-  when duplicate_object then null;
-  when undefined_object then null;
-end $$;
-
-do $$
-begin
-  execute 'alter publication supabase_realtime add table public.message_receipts';
-exception
-  when duplicate_object then null;
-  when undefined_object then null;
-end $$;
+-- Realtime will be enabled from the Supabase dashboard after this schema runs.
+-- In Database > Replication, enable chat_messages and message_receipts for supabase_realtime.
