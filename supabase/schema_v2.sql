@@ -231,7 +231,7 @@ begin
 
   return v_conversation_id;
 end;
-$;
+$$;
 revoke all on function public.create_direct_conversation_by_phone(text) from public;
 grant execute on function public.create_direct_conversation_by_phone(text) to authenticated;
 
