@@ -173,3 +173,28 @@ body{background:#d9dbd5}
  .send-button{width:36px;height:36px}
  .login-card{padding:26px 22px 22px}
 }
+
+
+/* CHATTORA usability and WhatsApp-style refinements */
+.mobile-back-button{display:none;border:0;background:transparent;color:#54656f;font-size:19px;width:34px;height:38px;align-items:center;justify-content:center}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.assistant-suggestions button{border:1px solid #dce6e1;background:#fff;border-radius:18px;padding:7px 10px;color:#54656f;font-size:10px}
+.assistant-suggestions button:hover{border-color:#00a884;color:#008f72}
+.assistant-compose input:focus{border-color:#00a884;box-shadow:0 0 0 2px #00a88418}
+.assistant-user{background:#d9fdd3}
+.assistant-reply{background:#fff;border:1px solid #e9edef}
+.message-actions button{cursor:pointer}
+@media(max-width:650px){
+ .app-frame{position:relative;overflow:hidden}
+ .inbox-panel{display:flex;position:absolute;inset:0 auto 0 0;width:100%;max-width:none;z-index:7;transform:translateX(-102%);transition:transform .22s ease;box-shadow:8px 0 24px #00000012}
+ .inbox-panel.mobile-inbox-open{transform:translateX(0)}
+ .mobile-back-button{display:inline-flex;flex-shrink:0}
+ .chat-person{min-width:0;flex:1}
+ .chat-person>div:last-child{min-width:0}
+ .chat-person>div:last-child b{display:block;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .topbar-actions{gap:2px}
+ .topbar-actions button{width:34px;height:34px;font-size:12px}
+ .assistant-panel{left:8px;right:8px;top:66px;width:auto;height:min(72dvh,560px);z-index:9}
+ .assistant-compose input{font-size:14px}
+}
+@media(min-width:651px){.mobile-back-button{display:none}}
