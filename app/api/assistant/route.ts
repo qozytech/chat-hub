@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
         messages: [
           {
             role: "system",
@@ -74,7 +74,10 @@ export async function POST(request: NextRequest) {
     });
 
     if (!groqResponse.ok) {
-      return NextResponse.json({ error: "The AI service is temporarily unavailable. Please try again." }, { status: 502 });
+      const providerError = await groqResponse.json().catch(() => null) as { error?: { message?: string; code?: string } } | null;
+      const detail = providerError?.error?.message || `Groq returned HTTP ${groqResponse.status}.`;
+      const status = groqResponse.status === 401 || groqResponse.status === 403 ? 503 : groqResponse.status === 429 ? 429 : 502;
+      return NextResponse.json({ error: `Groq AI error: ${detail}` }, { status });
     }
 
     const result = await groqResponse.json() as {
