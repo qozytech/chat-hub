@@ -364,7 +364,7 @@ export default function Home() {
         {assistantOpen && <section className="assistant-panel">
           <div className="assistant-heading"><div><b>✦ CHATTORA AI</b><small>Powered by Groq</small></div><button onClick={() => setAssistantOpen(false)} aria-label="Close assistant">×</button></div>
           <div className="assistant-thread">
-            {!assistantMessages.length && <><p className="assistant-welcome">Hello! I'm your CHATTORA assistant. Ask me anything — writing, coding, school, ideas, or help using CHATTORA.</p><div className="assistant-suggestions"><button type="button" onClick={() => setAssistantDraft("Help me write a friendly message.")}>Write a message</button><button type="button" onClick={() => setAssistantDraft("Explain something to me simply.")}>Explain a topic</button></div></>}
+            {!assistantMessages.length && (<div className="assistant-welcome-wrap"><p className="assistant-welcome">Hello! I'm your CHATTORA assistant. Ask me anything — writing, coding, school, ideas, or help using CHATTORA.</p><div className="assistant-suggestions"><button type="button" onClick={() => setAssistantDraft("Help me write a friendly message.")}>Write a message</button><button type="button" onClick={() => setAssistantDraft("Explain something to me simply.")}>Explain a topic</button></div></div>)}
             {assistantMessages.map((item, index) => <div className={item.role === "user" ? "assistant-user" : "assistant-reply"} key={index}>{item.content}</div>)}
             {assistantBusy && <p className="assistant-loading">Thinking…</p>}
           </div>
