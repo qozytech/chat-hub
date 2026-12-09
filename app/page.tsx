@@ -40,6 +40,7 @@ export default function Home() {
   const [newChatOpen, setNewChatOpen] = useState(false);
   const [newChatPhone, setNewChatPhone] = useState("");
   const [mobileInfo, setMobileInfo] = useState(false);
+  const [mobileInboxOpen, setMobileInboxOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [assistantDraft, setAssistantDraft] = useState("");
   const [assistantBusy, setAssistantBusy] = useState(false);
@@ -306,13 +307,13 @@ export default function Home() {
         <button className="rail-user" title="Sign out" onClick={signOut}>{initials(user.phone ?? "")}</button>
       </aside>
 
-      <aside className="inbox-panel">
+      <aside className={mobileInboxOpen ? "inbox-panel mobile-inbox-open" : "inbox-panel"}>
         <div className="inbox-heading"><div><p className="overline">YOUR SPACE</p><h2>Messages<span className="heading-period">.</span></h2></div><button className="round-action" title="New private chat" onClick={() => setNewChatOpen(true)}>＋</button></div>
         <div className="inbox-search"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search chats" /></div>
         <div className="inbox-tabs"><span className="tab-active">All chats</span><span>Private</span><span>Groups</span></div>
         <div className="inbox-section-label">YOUR CONVERSATIONS</div>
         <div className="conversation-list">
-          {visibleChats.map(chat => <button className={activeConversationId === chat.id ? "conversation-item active-item" : "conversation-item"} key={chat.id} onClick={() => setActiveConversationId(chat.id)}>
+          {visibleChats.map(chat => <button className={activeConversationId === chat.id ? "conversation-item active-item" : "conversation-item"} key={chat.id} onClick={() => { setActiveConversationId(chat.id); setMobileInboxOpen(false); }}>
             <div className="conversation-avatar">{initials(chat.displayName)}{chat.isOnline && <span className="avatar-presence" />}</div>
             <div className="conversation-details"><div className="conversation-title"><b>{chat.displayName}</b><time>{new Date(chat.updatedAt).toLocaleDateString()}</time></div><p>{chat.lastMessage}</p></div>
             {activeConversationId === chat.id && <span className="active-indicator" />}
@@ -324,7 +325,7 @@ export default function Home() {
 
       <section className="chat-panel">
         <header className="chat-topbar">
-          <div className="chat-person"><div className="conversation-avatar top-avatar">{initials(activeChat?.displayName || "C")}{activeChat?.isOnline && <span className="avatar-presence" />}</div><div><b>{activeChat?.displayName || "Your private chats"}</b><p>{activeChat ? (activeChat.isOnline ? <><span className="live-dot" /> Online</> : activeChat.lastSeenAt ? "Last seen " + new Date(activeChat.lastSeenAt).toLocaleString() : "Offline") : "Start a conversation"}</p></div></div>
+          <div className="chat-person"><button className="mobile-back-button" title="Open chats" onClick={() => setMobileInboxOpen(true)}>☰</button><div className="conversation-avatar top-avatar">{initials(activeChat?.displayName || "C")}{activeChat?.isOnline && <span className="avatar-presence" />}</div><div><b>{activeChat?.displayName || "Your private chats"}</b><p>{activeChat ? (activeChat.isOnline ? <><span className="live-dot" /> Online</> : activeChat.lastSeenAt ? "Last seen " + new Date(activeChat.lastSeenAt).toLocaleString() : "Offline") : "Start a conversation"}</p></div></div>
           <div className="topbar-actions"><button title="Ask CHATTORA AI" onClick={() => setAssistantOpen(v => !v)}>✦ AI</button><button title="Conversation details" onClick={() => setMobileInfo(v => !v)}>ⓘ</button></div>
         </header>
         {mobileInfo && <div className="info-strip">Messages in private conversations are visible only to their members. CHATTORA is still adding more privacy and safety features.</div>}
@@ -363,7 +364,7 @@ export default function Home() {
         {assistantOpen && <section className="assistant-panel">
           <div className="assistant-heading"><div><b>✦ CHATTORA AI</b><small>Powered by Groq</small></div><button onClick={() => setAssistantOpen(false)} aria-label="Close assistant">×</button></div>
           <div className="assistant-thread">
-            {!assistantMessages.length && <p className="assistant-welcome">Hello! I'm your CHATTORA assistant. Ask me a question, get ideas, or ask for help.</p>}
+            {!assistantMessages.length && <p className="assistant-welcome">Hello! I'm your CHATTORA assistant. Ask me anything — writing, coding, school, ideas, or help using CHATTORA.</p><div className="assistant-suggestions"><button type="button" onClick={() => setAssistantDraft("Help me write a friendly message.")}>Write a message</button><button type="button" onClick={() => setAssistantDraft("Explain something to me simply.")}>Explain a topic</button></div>}
             {assistantMessages.map((item, index) => <div className={item.role === "user" ? "assistant-user" : "assistant-reply"} key={index}>{item.content}</div>)}
             {assistantBusy && <p className="assistant-loading">Thinking…</p>}
           </div>
